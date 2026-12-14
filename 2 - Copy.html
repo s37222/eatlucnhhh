@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ไปกินข้าวด้วยกันมั้ย</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Mali', 'Noto Sans Thai', 'Tahoma', cursive, sans-serif;
+      background: linear-gradient(135deg, #ffe6f0 0%, #ffcce0 50%, #ffb3d1 100%);
+      min-height: 100vh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      position: relative;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* พื้นหลัง GIF แบ่ง 3 ช่องเต็มจอเมื่อกด "ไป" */
+    #bgCelebration {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      pointer-events: none;
+    }
+
+    .bg-col {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bg-col img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.9;
+    }
+
+    /* กรอบสี่เหลี่ยมหลัก */
+    #mainCard {
+      position: relative;
+      z-index: 10;
+      width: 92vw;
+      max-width: 430px;
+      height: 520px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 24px;
+      border: 4px solid #ff99c2;
+      box-shadow: 0 12px 35px rgba(255, 105, 180, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .top-decor {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      color: #ff80b3;
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    /* กล่องรูป GIF */
+    .gif-box {
+      width: 176px;
+      height: 176px;
+      border-radius: 16px;
+      background: #fff0f6;
+      border: 2px solid #ffc2db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(255, 105, 180, 0.12);
+      animation: gentleBounce 2.2s infinite ease-in-out;
+    }
+
+    .gif-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .fallback-emoji {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+    }
+
+    /* กล่องข้อความ */
+    #messageBox {
+      width: 100%;
+      background: #fff5f9;
+      border: 2px solid #ffb3d1;
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(255, 105, 180, 0.08);
+    }
+
+    #messageText {
+      font-family: 'Mali', cursive, sans-serif;
+      color: #d63384;
+      font-weight: 700;
+      font-size: 22px;
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+    }
+
+    #messageText.ending-msg {
+      font-size: 21px;
+    }
+
+    #messageText.final-no-msg {
+      font-size: 25px;
+    }
+
+    /* ปุ่มตัวเลือก */
+    #buttonArea {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 76px;
+    }
+
+    #yesBtn {
+      z-index: 20;
+      background: linear-gradient(90deg, #ff66a3 0%, #ff4d94 100%);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 12px 28px;
+      border-radius: 16px;
+      border: none;
+      box-shadow: 0 6px 15px rgba(255, 77, 148, 0.35);
+      cursor: pointer;
+      font-size: 18px;
+      font-family: 'Mali', cursive, sans-serif;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }
+
+    #yesBtn:hover {
+      background: linear-gradient(90deg, #ff4d94 0%, #e63980 100%);
+    }
+
+    #noBtn {
+      z-index: 20;
+      background: #f8d7e6;
+      color: #a63a6b;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 16px;
+      border: 2px solid #f0a8c8;
+      box-shadow: 0 2px 6px rgba(166, 58, 107, 0.1);
+      cursor: pointer;
+      font-size: 18px;
+      font-family: 'Mali', cursive, sans-serif;
+      transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background 0.15s ease;
+    }
+
+    #noBtn:hover {
+      background: #f3c1d8;
+    }
+
+    /* ปุ่มเริ่มใหม่ตอนครบ 20 รอบ */
+    #retryArea {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    #retryBtn {
+      background: linear-gradient(90deg, #ff80b3 0%, #ff4d94 100%);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 16px;
+      border: none;
+      box-shadow: 0 4px 12px rgba(255, 77, 148, 0.3);
+      cursor: pointer;
+      font-size: 16px;
+      font-family: 'Mali', cursive, sans-serif;
+      transition: transform 0.15s ease;
+    }
+
+    #retryBtn:hover {
+      transform: scale(1.05);
+    }
+
+    /* หัวใจลอย */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) scale(0.5) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.95;
+      }
+      85% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(-15vh) scale(1.3) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 40;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- พื้นหลัง GIF แบ่ง 3 ช่องเต็มจอเมื่อกด "ไป" -->
+  <div id="bgCelebration" class="hidden">
+    <div class="bg-col"><img id="bgGif1" src="" alt="" /></div>
+    <div class="bg-col"><img id="bgGif2" src="" alt="" /></div>
+    <div class="bg-col"><img id="bgGif3" src="" alt="" /></div>
+  </div>
+
+  <!-- กรอบสี่เหลี่ยมหลัก -->
+  <div id="mainCard">
+    <div class="top-decor">
+      <span>🌸</span>
+      <span>✨</span>
+    </div>
+
+    <div class="gif-box">
+      <img id="displayGif"
+           src="k1.gif"
+           alt="cute gif"
+           onerror="this.style.display='none'; document.getElementById('fallbackEmoji').style.display='flex';" />
+      <div id="fallbackEmoji" class="fallback-emoji">🥺</div>
+    </div>
+
+    <div id="messageBox">
+      <h1 id="messageText">ไปกินข้าวด้วยกันมั้ย</h1>
+    </div>
+
+    <div id="buttonArea">
+      <button id="yesBtn">ไป</button>
+      <button id="noBtn">ไม่ไป</button>
+    </div>
+
+    <div id="retryArea" class="hidden">
+      <button id="retryBtn">ไปตอบใหม่มั้ยยย</button>
+    </div>
+  </div>
+
+  <script>
+    const FORMSPREE_ENDPOINT = "";
+
+    function sendResultToFormspree(resultText, totalNoClicks) {
+      fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          "คำตอบที่เลือก": resultText,
+          "จำนวนครั้งที่กดไม่ไป": totalNoClicks,
+          "เวลาที่กด": new Date().toLocaleString("th-TH")
+        })
+      }).catch(err => console.error("ส่งข้อมูลไม่สำเร็จ:", err));
+    }
+
+    const mainCard = document.getElementById("mainCard");
+    const displayGif = document.getElementById("displayGif");
+    const fallbackEmoji = document.getElementById("fallbackEmoji");
+    const messageText = document.getElementById("messageText");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const buttonArea = document.getElementById("buttonArea");
+    const retryArea = document.getElementById("retryArea");
+    const retryBtn = document.getElementById("retryBtn");
+    const bgCelebration = document.getElementById("bgCelebration");
+    const bgGif1 = document.getElementById("bgGif1");
+    const bgGif2 = document.getElementById("bgGif2");
+    const bgGif3 = document.getElementById("bgGif3");
+
+    let noClickCount = 0;
+    let yesScale = 1;
+    let endingSequenceTimer = null;
+    let heartInterval = null;
+    const DEFAULT_GIF_DURATION_MS = 2800;
+
+    // ลำดับตอนกด "ไม่ไป" (รอบที่ 2 - 19 วนลูปในชุดนี้)
+    const loopSequence = [
+      { gif: "m2.gif", text: "ไม่ไปจริงๆหยอ", emoji: "😿" },
+      { gif: "k3.gif", text: "ไปเถอะะ", emoji: "🙏" },
+      { gif: "c1.gif", text: "ไปเถอะน้า", emoji: "🥺" },
+      { gif: "c2.gif", text: "ไปหน่อย", emoji: "💕" },
+      { gif: "c3.gif", text: "ไม่ไปจริงๆหรอ", emoji: "😢" }
+    ];
+
+    function setGif(filename, emojiFallback = "🥺") {
+      displayGif.style.display = "block";
+      fallbackEmoji.style.display = "none";
+      fallbackEmoji.textContent = emojiFallback;
+      displayGif.src = filename + "?t=" + new Date().getTime();
+    }
+
+    function moveNoButtonInsideCard() {
+      if (noBtn.style.position !== "absolute") {
+        const cardRect = mainCard.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+        noBtn.style.position = "absolute";
+        noBtn.style.left = (btnRect.left - cardRect.left) + "px";
+        noBtn.style.top = (btnRect.top - cardRect.top) + "px";
+      }
+
+      const padding = 18;
+      const maxX = mainCard.clientWidth - noBtn.offsetWidth - padding;
+      const maxY = mainCard.clientHeight - noBtn.offsetHeight - padding;
+
+      const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+      noBtn.style.left = randomX + "px";
+      noBtn.style.top = randomY + "px";
+    }
+
+    async function getGifDurationMs(url) {
+      try {
+        const res = await fetch(url);
+        const buf = await res.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let totalDelay = 0;
+
+        for (let i = 0; i < bytes.length - 8; i++) {
+          if (bytes[i] === 0x21 && bytes[i + 1] === 0xF9 && bytes[i + 2] === 0x04) {
+            const delay = bytes[i + 4] | (bytes[i + 5] << 8);
+            totalDelay += (delay < 2 ? 10 : delay) * 10;
+            i += 7;
+          }
+        }
+        return totalDelay > 0 ? totalDelay : DEFAULT_GIF_DURATION_MS;
+      } catch (e) {
+        return DEFAULT_GIF_DURATION_MS;
+      }
+    }
+
+    async function startEndingGifSequence() {
+      if (endingSequenceTimer) clearTimeout(endingSequenceTimer);
+
+      setGif("k4.gif", "🥰");
+      const k4Duration = await getGifDurationMs("k4.gif");
+
+      const endingLoop = ["k5.gif", "k6.gif", "k7.gif"];
+      let idx = 0;
+
+      async function playNextEndingGif() {
+        const currentFile = endingLoop[idx];
+        setGif(currentFile, "💖");
+        const duration = await getGifDurationMs(currentFile);
+        idx = (idx + 1) % endingLoop.length;
+        endingSequenceTimer = setTimeout(playNextEndingGif, duration);
+      }
+
+      endingSequenceTimer = setTimeout(playNextEndingGif, k4Duration);
+    }
+
+    function spawnHearts() {
+      if (heartInterval) clearInterval(heartInterval);
+      const hearts = ["💖", "💗", "💓", "💕", "💘", "💝", "🌸"];
+      heartInterval = setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "floating-heart";
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = (Math.random() * 22 + 18) + "px";
+        const duration = Math.random() * 2.5 + 2.5;
+        heart.style.animationDuration = duration + "s";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), duration * 1000);
+      }, 140);
+    }
+
+    noBtn.addEventListener("click", () => {
+      noClickCount++;
+
+      yesScale += 0.14;
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      if (noClickCount === 1) {
+        setGif("k2.gif", "😭");
+        messageText.textContent = "เสียจัยจุงงอัยคนน่ารัก";
+        moveNoButtonInsideCard();
+      } else if (noClickCount < 20) {
+        const item = loopSequence[(noClickCount - 2) % loopSequence.length];
+        setGif(item.gif, item.emoji);
+        messageText.textContent = item.text;
+        moveNoButtonInsideCard();
+      } else if (noClickCount === 20) {
+        setGif("c3.gif", "😭");
+        messageText.textContent = "เสียจัยจุงงอัยคนน่ารัก";
+        messageText.className = "final-no-msg";
+        buttonArea.classList.add("hidden");
+        noBtn.classList.add("hidden");
+        retryArea.classList.remove("hidden");
+
+        sendResultToFormspree("ใจแข็ง กดไม่ไปครบ 20 รอบ", noClickCount);
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      buttonArea.classList.add("hidden");
+      noBtn.classList.add("hidden");
+      retryArea.classList.add("hidden");
+
+      messageText.textContent = "ขอบคุณน้าาอัยคนน่ารักกก";
+      messageText.className = "ending-msg";
+
+      const t = "?t=" + new Date().getTime();
+      bgGif1.src = "h1.gif" + t;
+      bgGif2.src = "h1.gif" + t;
+      bgGif3.src = "h1.gif" + t;
+      bgCelebration.classList.remove("hidden");
+
+      startEndingGifSequence();
+      spawnHearts();
+
+      sendResultToFormspree("ตกลงไปกินข้าว", noClickCount);
+    });
+
+    retryBtn.addEventListener("click", () => {
+      noClickCount = 0;
+      yesScale = 1;
+      yesBtn.style.transform = "scale(1)";
+
+      noBtn.style.position = "static";
+      noBtn.classList.remove("hidden");
+      buttonArea.classList.remove("hidden");
+      retryArea.classList.add("hidden");
+
+      displayGif.src = "k1.gif";
+      messageText.textContent = "ไปกินข้าวด้วยกันมั้ย";
+      messageText.className = "";
+    });
+  </script>
+</body>
+</html>
